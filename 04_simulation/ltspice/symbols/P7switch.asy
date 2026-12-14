@@ -1,0 +1,35 @@
+Version 4
+SymbolType CELL
+LINE Normal 0 -64 0 -28
+LINE Normal 0 -28 -30 -28
+LINE Normal -30 -39 -30 -17
+LINE Normal -30 -11 -30 11
+LINE Normal -30 17 -30 39
+LINE Normal -30 28 0 28
+LINE Normal 0 28 0 64
+LINE Normal -40 -36 -40 36
+LINE Normal -80 0 -40 0
+LINE Normal 0 28 0 0
+LINE Normal 0 0 -30 0
+LINE Normal -30 0 -16 7
+LINE Normal -30 0 -16 -7
+LINE Normal 0 -48 32 -48
+LINE Normal 0 48 32 48
+LINE Normal 32 -48 32 48
+LINE Normal 18 -14 46 -14
+LINE Normal 18 14 46 14
+LINE Normal 18 14 32 -14
+LINE Normal 46 14 32 -14
+WINDOW 0 -152 -160 Center 2
+WINDOW 3 -152 -124 Center 2
+SYMATTR Prefix X
+SYMATTR Value IPD80R2K4P7_L1
+PIN 0 -64 NONE 0
+PINATTR PinName D
+PINATTR SpiceOrder 1
+PIN -80 0 NONE 0
+PINATTR PinName G
+PINATTR SpiceOrder 2
+PIN 0 64 NONE 0
+PINATTR PinName S
+PINATTR SpiceOrder 3

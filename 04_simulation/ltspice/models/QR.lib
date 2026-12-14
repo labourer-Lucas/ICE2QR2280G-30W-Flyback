@@ -1,0 +1,111 @@
+* ICE2QR2280G Rev B study: behavioral QR control, not a manufacturer IC model.
+* Reference: ../../../02_hardware/boards/ICE2QR2280G-30W.pdf, Infineon ICE2QR2280G DS 3.3/4.3.
+* 220 Vac high-line thresholds. Prebiased HV_BUS and VCC bypass HV startup.
+* Source / sink driver from ICE2QS03G timing, gate current not drawn from VCC.
+* Soft start relative to simulation time. No burst state machine,
+* protective shutdown, HV startup cell, magnetic saturation or thermal model.
+* Internal 1..7 valley request and count are V(U1:target) and V(U1:count).
+* Q1 is a discrete 800 V proxy. Rg is an estimated series gate resistance.
+* P7_LT.lib: tangent extension of diode exp(x) above x=40 for LTspice Newton stability.
+* https://www.infineon.com/assets/row/public/documents/24/49/infineon-ice2qr2280g-ds-en.pdf
+* https://www.infineon.cn/assets/row/public/documents/24/50/infineon-power-coolmos-p7-mosfet-800v-spice-simulationmodels-en.zip
+* ZC FB CS DRV VCC PGND. DRV is internal to the physical IC.
+.global HV_BUS
+.subckt QR2280_CTL ZC FB CS DRV VCC G
+Vref ref G 5
+Rfb ref FB 23k
+Iq VCC G 1.5m
+Dzc G ZC dzcl
+.model dzcl D(Is=1n Rs=5 N=1)
+Bstart st G V=V(VCC,G)>18
+Bstop sp G V=V(VCC,G)<10.5
+Auv st sp 0 0 0 0 run G SRFLOP Td=10n
+Bton G ton I=if(V(q,G)>.5,1m,-V(ton,G)/8)
+Con ton G 1n Rpar=100Meg
+Btoff G toff I=if(V(q,G)<.5,min(1m,(48-V(toff,G))*1m),-V(toff,G)/8)
+Coff toff G 1n Rpar=100Meg
+* 230 Vac test uses high-line thresholds. Consecutive 48 ms windows.
+* Any excursion above the upper threshold reduces the target by one;
+* below the lower threshold for a whole window increases it by one.
+* FB > 3.9 V immediately selects valley one. Thermometer encoding.
+Vtick tick G PULSE(0 1 48m 2n 2n 100n 48m)
+Binit clear G V=(V(run,G)<.5)|(V(FB,G)>3.9)
+Bseen lo G V=V(FB,G)>2.3
+Bhigh hi G V=V(FB,G)>2.9
+Adly tick 0 0 0 0 0 winrst G BUF Td=25n
+Alow lo winrst 0 0 0 0 seen G SRFLOP Td=5n
+Ahigh hi winrst 0 0 0 0 exceeded G SRFLOP Td=5n
+Vone one G 1
+Bd1 d1 G V=if(V(exceeded),V(n2),if(V(seen),V(n1),1))
+An1 d1 0 tick 0 clear 0 n1 G DFLOP Td=5n
+Bd2 d2 G V=if(V(exceeded),V(n3),if(V(seen),V(n2),V(n1)))
+An2 d2 0 tick 0 clear 0 n2 G DFLOP Td=5n
+Bd3 d3 G V=if(V(exceeded),V(n4),if(V(seen),V(n3),V(n2)))
+An3 d3 0 tick 0 clear 0 n3 G DFLOP Td=5n
+Bd4 d4 G V=if(V(exceeded),V(n5),if(V(seen),V(n4),V(n3)))
+An4 d4 0 tick 0 clear 0 n4 G DFLOP Td=5n
+Bd5 d5 G V=if(V(exceeded),V(n6),if(V(seen),V(n5),V(n4)))
+An5 d5 0 tick 0 clear 0 n5 G DFLOP Td=5n
+Bd6 d6 G V=if(V(exceeded),0,if(V(seen),V(n6),V(n5)))
+An6 d6 0 tick 0 clear 0 n6 G DFLOP Td=5n
+Btarget target G V=1+V(n1)+V(n2)+V(n3)+V(n4)+V(n5)+V(n6)
+* The 0.7 V crossing is remembered per off interval (approximate suppression logic).
+Bpos pos G V=V(ZC,G)>.7
+Aseen pos q 0 0 0 0 valid G SRFLOP Td=5n
+Azc ZC 0 0 0 0 0 late G BUF Ref=.1 Td=120n
+Bedge edge G V=(V(q,G)<.5)&(V(toff,G)>if(V(valid),2.5,25))&(V(ZC,G)<.1)&(V(late,G)>.5)
+Az1 one 0 edge 0 q 0 z1 G DFLOP Td=3n
+Az2 z1 0 edge 0 q 0 z2 G DFLOP Td=3n
+Az3 z2 0 edge 0 q 0 z3 G DFLOP Td=3n
+Az4 z3 0 edge 0 q 0 z4 G DFLOP Td=3n
+Az5 z4 0 edge 0 q 0 z5 G DFLOP Td=3n
+Az6 z5 0 edge 0 q 0 z6 G DFLOP Td=3n
+Az7 z6 0 edge 0 q 0 z7 G DFLOP Td=3n
+Bcount count G V=V(z1)+V(z2)+V(z3)+V(z4)+V(z5)+V(z6)+V(z7)
+Bset s G V=(V(run,G)>.5)&(V(FB,G)>1.02)&(V(q,G)<.5)&((V(toff,G)>42)|((V(edge)>.5)&(V(count)>V(target)-.5)))
+* Fig 4: 3ms per step, first 1.76 V then +0.56 V per step.
+* Fig. 8: approximate typical stepped limit vs IZC in mA. Eq. 5 uses 14:88 and 39k.
+* Use bus voltage as the on-state estimate, not the off-state ZC waveform.
+Biz iz G V=V(HV_BUS,G)*14/(88*39)
+Blim lim G V=table(V(iz,G),0,1,.50,1,.51,.98,.535,.98,.54,.96,.565,.96,.57,.94,.595,.94,.60,.91,.635,.91,.64,.89,.68,.89,.69,.87,.73,.87,.74,.84,.815,.84,.82,.82,.855,.82,.86,.8,.935,.8,.94,.78,1.04,.78,1.045,.75,1.16,.75,1.17,.73,1.54,.73,1.55,.69,1.83,.69,1.84,.66)
+Bth th G V=limit((V(FB,G)-.7)/3.3,0,min(V(lim,G),if(time<3m,.3212,if(time<6m,.4909,if(time<9m,.6606,if(time<12m,.8303,1.03))))))
+Brst r G V=(V(run,G)<.5) | (V(ton,G)>30) | ((V(ton,G)>.33) & (V(CS,G)>V(th,G)))
+Ag s r 0 0 0 0 q G SRFLOP Td=22n Trise=5n Tfall=5n
+* ICE2QS03G-like Vgate output. Rsource, Rsink from 1nF 2-8V times.
+Bdrv DRV G I=V(q,G)*(V(DRV,G)-10)/84+(1-V(q,G))*V(DRV,G)/19.5
+.ends QR2280_CTL
+
+* T1 pin order 1,2,3,4,5,6. Dotted pins 1,4,6. Primary total 1.25mH.
+* Leakage/DCR, winding capacitance and damping estimated.
+.subckt ETD29_88_11_14 P D AUX G S RET
+Ll P w 10u Rser=.65 Rpar=2.2k
+Lp w D 1240u Rpar=500k
+Ls RET S {1240u*(11/88)**2} Rser=17m
+La G AUX {1240u*(14/88)**2} Rser=.28
+K1 Lp Ls La .9999
+Cw P D 32p Rser=5 IC=0
+.ends ETD29_88_11_14
+.subckt BR_2A_1kV A B P M
+D1 A P rect
+D2 B P rect
+D3 M A rect
+D4 M B rect
+.model rect D(Is=18n Rs=.12 N=1.77 BV=1000 Cjo=12p)
+.ends BR_2A_1kV
+.subckt CM_4m7 A B C D
+L1 A C 4.7m Rser=.18 Rpar=22k
+L2 B D 4.7m Rser=.18 Rpar=22k
+K11 L1 L2 .998
+.ends CM_4m7
+* Diode curve estimates. MOV leakage and capacitance for nominal operation only.
+.model UF4007_EQ D(Is=7n N=1.75 Rs=.31 Tt=50n Cjo=12p BV=1000)
+.model ES1D_EQ D(Is=3n N=1.65 Rs=.18 Tt=18n Cjo=14p BV=200)
+.model MBR10100_EQ D(Is=1.5u N=1.07 Rs=.022 Cjo=690p M=.49 Vj=.42 Bv=100 Ibv=100u)
+.subckt MOV_14D471K A B
+R1 A B 1G
+C1 A B 420p IC=311
+.ends MOV_14D471K
+* PC817B surrogate using the Vishay phototransistor transfer function.
+.subckt PC817B_EQ A K C E
+Xph A K C E BJT_10mA REL_CTR=1.8
+.ends PC817B_EQ

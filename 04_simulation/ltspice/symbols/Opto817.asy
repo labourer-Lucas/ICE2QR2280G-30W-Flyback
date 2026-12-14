@@ -1,0 +1,46 @@
+Version 4
+SymbolType CELL
+RECTANGLE Normal -96 -64 96 64
+LINE Normal 128 -48 58 -48
+LINE Normal 58 -48 58 48
+LINE Normal 58 48 128 48
+LINE Normal 58 -18 40 -18
+LINE Normal 40 -18 58 18
+LINE Normal 58 18 76 -18
+LINE Normal 76 -18 58 -18
+LINE Normal 76 18 40 18
+LINE Normal -34 -32 -34 32
+LINE Normal -128 -48 -76 -48
+LINE Normal -76 -48 -76 -34
+LINE Normal -76 -34 -34 -10
+LINE Normal -128 48 -76 48
+LINE Normal -76 48 -76 34
+LINE Normal -76 34 -34 10
+LINE Normal -62 19 -76 34
+LINE Normal -76 34 -55 32
+LINE Normal 27 -18 -10 -5
+LINE Normal -10 -5 -1 -14
+LINE Normal -10 -5 2 -4
+LINE Normal 27 4 -10 17
+LINE Normal -10 17 -1 8
+LINE Normal -10 17 2 18
+TEXT 83 -28 Center 0 1
+TEXT 83 28 Center 0 2
+TEXT -84 28 Center 0 3
+TEXT -84 -28 Center 0 4
+WINDOW 0 0 -92 Center 2
+WINDOW 3 0 92 Center 2
+SYMATTR Prefix X
+SYMATTR Value PC817B_EQ
+PIN 128 -48 NONE 0
+PINATTR PinName A
+PINATTR SpiceOrder 1
+PIN 128 48 NONE 0
+PINATTR PinName K
+PINATTR SpiceOrder 2
+PIN -128 -48 NONE 0
+PINATTR PinName C
+PINATTR SpiceOrder 3
+PIN -128 48 NONE 0
+PINATTR PinName E
+PINATTR SpiceOrder 4

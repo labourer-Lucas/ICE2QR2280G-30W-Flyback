@@ -1,0 +1,12 @@
+/07_release/
+
+# Local editor logs and LTspice run files. Keep the curated results.
+/02_hardware/boards/debug.log
+/04_simulation/ltspice/*.db
+/04_simulation/ltspice/*.log
+/04_simulation/ltspice/*.net
+/04_simulation/ltspice/*.raw
+/04_simulation/ltspice/cases/*.db
+/04_simulation/ltspice/cases/*.log
+/04_simulation/ltspice/cases/*.net
+/04_simulation/ltspice/cases/*.raw
