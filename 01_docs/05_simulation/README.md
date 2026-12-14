@@ -1,5 +1,9 @@
 # ICE2QR2280G 30 W 准谐振反激辅源
 
+> **分支试验 · 2026-12-15**　[打开 RCD 对比报告](./ICE2QR2280G-30W_RCD对比.html) · [峰值与时刻](../../04_simulation/ltspice/results/rcd_comparison/vds_peaks.csv) · [启动波形](../../04_simulation/ltspice/results/rcd_comparison/startup_vds.png) · [稳态波形](../../04_simulation/ltspice/results/rcd_comparison/steady_vds.png)
+>
+> 本分支三个 LTspice 电路已移除原边 R3、C2、D1。下文和原版 HTML、PDF 保留有 RCD 的基线结果（`af4e725`）。硬件原理图和 BOM 保留原设计。
+
 LTspice 仿真报告
 
 Rev B　·　2026-12-14
